@@ -1,3 +1,6 @@
+// Writes one thank-you text for the AI judge to entry.txt.
+// The text must be 1–1000 Unicode code points and contain at least one
+// non-whitespace character; anything else is rejected before writing.
 import { mkdirSync, writeFileSync, chmodSync } from "node:fs";
 import { join } from "node:path";
 
@@ -8,6 +11,15 @@ const paragraphs: string[] = [
 ];
 
 const text = paragraphs.join("\n\n");
+
+// Validate the 1–1000 code-point contract before writing anything.
+const codePointCount = [...text].length;
+if (codePointCount < 1 || codePointCount > 1000 || !/\S/.test(text)) {
+  console.error(
+    `error: entry text must be 1–1000 code points with at least one non-whitespace character (got ${codePointCount} code points)`,
+  );
+  process.exit(1);
+}
 
 const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
 mkdirSync(outDir, { recursive: true });
